@@ -1,0 +1,56 @@
+2026-12-02T10:38:01.102Z INFO [payment-api] Health check passed in 4ms request_id=req_1001
+2026-12-02T10:38:06.102Z INFO [payment-api] Health check passed in 5ms request_id=req_1002
+2026-12-02T10:38:11.102Z INFO [payment-api] Health check passed in 4ms request_id=req_1003
+2026-12-02T10:38:15.220Z INFO [payment-api] Processed charge tx_44101 in 42ms user_id=8812
+2026-12-02T10:38:20.220Z INFO [payment-api] Processed charge tx_44102 in 44ms user_id=8813
+2026-12-02T10:38:25.220Z INFO [payment-api] Processed charge tx_44103 in 40ms user_id=8814
+2026-12-02T10:38:30.405Z DEBUG [payment-api] Cache hit for merchant_id=4021
+2026-12-02T10:38:35.405Z DEBUG [payment-api] Cache hit for merchant_id=4022
+2026-12-02T10:38:45.110Z WARN [payment-api] Redis latency elevated latency=118ms
+2026-12-02T10:39:02.011Z INFO [payment-api] Processed charge tx_44104 in 51ms user_id=8819
+2026-12-02T10:39:18.300Z WARN [payment-api] DB connection pool utilization at 85% active=17 max=20
+2026-12-02T10:39:25.300Z WARN [payment-api] DB connection pool utilization at 90% active=18 max=20
+2026-12-02T10:39:32.512Z WARN [payment-api] DB connection pool utilization at 95% active=19 max=20
+2026-12-02T10:39:45.004Z ERROR [payment-api] Failed to acquire DB connection for order_id=90101 after 30000ms
+Traceback (most recent call last):
+  File "/app/db/pool.py", line 88, in get_connection
+    conn = self._pool.connect(timeout=30)
+  File "/app/vendor/sqlalchemy/pool/impl.py", line 142, in _do_get
+    raise TimeoutError("QueuePool limit of size 20 overflow 10 reached, connection timed out, timeout 30.00")
+sqlalchemy.exc.TimeoutError: QueuePool limit of size 20 overflow 10 reached, connection timed out, timeout 30.00
+2026-12-02T10:39:46.115Z ERROR [payment-api] Failed to acquire DB connection for order_id=90102 after 30001ms
+2026-12-02T10:39:47.204Z ERROR [payment-api] Failed to acquire DB connection for order_id=90103 after 30002ms
+2026-12-02T10:39:48.890Z ERROR [payment-api] Failed to acquire DB connection for order_id=90104 after 30000ms
+2026-12-02T10:39:49.100Z ERROR [payment-api] Failed to acquire DB connection for order_id=90105 after 30002ms
+2026-12-02T10:39:50.102Z ERROR [payment-api] Payment settlement aborted for tx_44110: DB pool exhausted
+2026-12-02T10:39:51.102Z ERROR [payment-api] Payment settlement aborted for tx_44111: DB pool exhausted
+2026-12-02T10:39:52.441Z ERROR [payment-api] Failed to acquire DB connection for order_id=90106 after 30004ms
+2026-12-02T10:39:53.500Z ERROR [payment-api] Failed to acquire DB connection for order_id=90107 after 30002ms
+2026-12-02T10:39:54.712Z ERROR [payment-api] Failed to acquire DB connection for order_id=90108 after 30001ms
+2026-12-02T10:39:55.100Z ERROR [payment-api] Failed to acquire DB connection for order_id=90109 after 30003ms
+2026/12/02 10:39:56 [error] 1234#1234: *5678 upstream timed out (110: Connection timed out) while reading response header from upstream, client: 10.0.0.12, server: api.payments.internal, request: "POST /api/v1/payments/charge HTTP/1.1", upstream: "http://10.0.1.5:8000/api/v1/payments/charge"
+2026/12/02 10:39:57 [error] 1234#1234: *5679 upstream timed out (110: Connection timed out) while reading response header from upstream, client: 10.0.0.19, server: api.payments.internal, request: "POST /api/v1/payments/charge HTTP/1.1", upstream: "http://10.0.1.5:8000/api/v1/payments/charge"
+2026/12/02 10:39:58 [error] 1234#1234: *5680 upstream timed out (110: Connection timed out) while reading response header from upstream, client: 10.0.0.21, server: api.payments.internal, request: "POST /api/v1/payments/charge HTTP/1.1", upstream: "http://10.0.1.5:8000/api/v1/payments/charge"
+2026/12/02 10:39:59 [error] 1234#1234: *5681 upstream timed out (110: Connection timed out) while reading response header from upstream, client: 10.0.0.24, server: api.payments.internal, request: "POST /api/v1/payments/charge HTTP/1.1", upstream: "http://10.0.1.5:8000/api/v1/payments/charge"
+10.0.0.12 - - [02/Dec/2026:10:40:00 +0000] "POST /api/v1/payments/charge HTTP/1.1" 504 182 "-" "CheckoutClient/4.2"
+10.0.0.19 - - [02/Dec/2026:10:40:01 +0000] "POST /api/v1/payments/charge HTTP/1.1" 504 182 "-" "CheckoutClient/4.2"
+10.0.0.21 - - [02/Dec/2026:10:40:02 +0000] "POST /api/v1/payments/charge HTTP/1.1" 504 182 "-" "CheckoutClient/4.2"
+10.0.0.24 - - [02/Dec/2026:10:40:03 +0000] "POST /api/v1/payments/charge HTTP/1.1" 504 182 "-" "CheckoutClient/4.2"
+2026-12-02T10:40:05.333Z CRITICAL [payment-api] Database connection pool completely exhausted; dropping incoming checkout requests
+2026-12-02T10:40:07.810Z ERROR [payment-api] Failed to acquire DB connection for order_id=90110 after 30005ms
+Traceback (most recent call last):
+  File "/app/db/pool.py", line 88, in get_connection
+    conn = self._pool.connect(timeout=30)
+  File "/app/vendor/sqlalchemy/pool/impl.py", line 142, in _do_get
+    raise TimeoutError("QueuePool limit of size 20 overflow 10 reached, connection timed out, timeout 30.00")
+sqlalchemy.exc.TimeoutError: QueuePool limit of size 20 overflow 10 reached, connection timed out, timeout 30.00
+2026-12-02T10:40:10.112Z ERROR [payment-api] Failed to acquire DB connection for order_id=90111 after 30001ms
+2026-12-02T10:40:11.112Z ERROR [payment-api] Failed to acquire DB connection for order_id=90112 after 30002ms
+2026-12-02T10:40:12.904Z WARN [payment-api] Readiness probe slow response duration=4120ms
+2026-12-02T10:40:15.220Z ERROR [payment-api] Payment settlement aborted for tx_44115: DB pool exhausted
+2026-12-02T10:40:16.220Z ERROR [payment-api] Payment settlement aborted for tx_44116: DB pool exhausted
+2026-12-02T10:40:20.001Z INFO [payment-api] Health check passed in 18ms request_id=req_1099
+2026-12-02T10:40:25.442Z ERROR [payment-api] Failed to acquire DB connection for order_id=90113 after 30003ms
+2026-12-02T10:40:27.442Z ERROR [payment-api] Failed to acquire DB connection for order_id=90114 after 30004ms
+2026-12-02T10:40:30.880Z CRITICAL [payment-api] Database connection pool completely exhausted; dropping incoming checkout requests
+2026-12-02T10:40:33.880Z CRITICAL [payment-api] Database connection pool completely exhausted; dropping incoming checkout requests

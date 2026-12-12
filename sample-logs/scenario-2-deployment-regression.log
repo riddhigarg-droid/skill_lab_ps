@@ -1,0 +1,27 @@
+2026-12-03T14:10:02.100Z INFO [orders-service] Request GET /api/v2/orders/health 200 OK duration=6ms
+2026-12-03T14:11:10.450Z INFO [orders-service] Created order order_id=55001 duration=38ms
+2026-12-03T14:12:00.001Z INFO [orders-service] Created order order_id=55002 duration=41ms
+2026-12-03T14:13:22.114Z DEBUG [orders-service] Feature flag tax_v2_enabled=false
+2026-12-03T14:14:55.000Z INFO [deploy-controller] Deploying release v2.14.0 (commit 8f3a21d) to orders-service
+2026-12-03T14:15:04.221Z INFO [orders-service] Worker started version=v2.14.0 pid=4812
+2026-12-03T14:15:05.009Z INFO [orders-service] Feature flag tax_v2_enabled=true loaded from config
+2026-12-03T14:15:11.304Z ERROR [orders-service] Unhandled exception in create_order for order_id=55003
+Traceback (most recent call last):
+  File "/app/orders/tax_calculator.py", line 54, in compute_tax
+    rate = payload["tax_region_code"]
+KeyError: 'tax_region_code'
+2026-12-03T14:15:12.412Z ERROR [orders-service] Unhandled exception in create_order for order_id=55004
+Traceback (most recent call last):
+  File "/app/orders/tax_calculator.py", line 54, in compute_tax
+    rate = payload["tax_region_code"]
+KeyError: 'tax_region_code'
+2026-12-03T14:15:14.118Z ERROR [orders-service] Unhandled exception in create_order for order_id=55005
+2026-12-03T14:15:16.700Z ERROR [orders-service] Unhandled exception in create_order for order_id=55006
+10.0.2.15 - - [03/Dec/2026:14:15:18 +0000] "POST /api/v2/orders HTTP/1.1" 500 94 "-" "WebApp/3.1"
+10.0.2.21 - - [03/Dec/2026:14:15:19 +0000] "POST /api/v2/orders HTTP/1.1" 500 94 "-" "WebApp/3.1"
+10.0.2.34 - - [03/Dec/2026:14:15:21 +0000] "POST /api/v2/orders HTTP/1.1" 500 94 "-" "WebApp/3.1"
+2026-12-03T14:15:24.889Z WARN [orders-service] Error rate exceeded 5% SLA threshold (current: 42.3%)
+2026-12-03T14:15:27.015Z ERROR [orders-service] SchemaValidationError: missing field 'tax_region_code' in v2.14.0 payload for order_id=55007
+2026-12-03T14:15:30.200Z ERROR [orders-service] SchemaValidationError: missing field 'tax_region_code' in v2.14.0 payload for order_id=55008
+2026-12-03T14:15:35.910Z INFO [orders-service] Request GET /api/v2/orders/health 200 OK duration=8ms
+2026-12-03T14:15:42.333Z CRITICAL [orders-service] Checkout pipeline failing after release v2.14.0 rollout; 500 error spike detected

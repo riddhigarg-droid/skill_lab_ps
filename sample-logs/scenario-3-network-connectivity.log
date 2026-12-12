@@ -1,0 +1,18 @@
+2026-12-04T08:01:10.012Z INFO [api-gateway] Upstream cluster fraud-check-svc healthy endpoints=3
+2026-12-04T08:02:05.441Z INFO [api-gateway] Forwarded POST /api/v1/verify to 10.24.8.19:8443 status=200 duration=22ms
+2026-12-04T08:03:11.119Z WARN [api-gateway] Slow DNS lookup for fraud-check.internal took 420ms
+2026-12-04T08:04:01.005Z ERROR [api-gateway] Outbound request failed: connect ETIMEDOUT 10.24.8.19:8443 request_id=req_801
+2026-12-04T08:04:02.118Z ERROR [api-gateway] Outbound request failed: connect ETIMEDOUT 10.24.8.19:8443 request_id=req_802
+2026-12-04T08:04:04.512Z ERROR [api-gateway] Outbound request failed: connect EHOSTUNREACH 10.24.8.20:8443 request_id=req_803
+2026-12-04T08:04:06.900Z ERROR [api-gateway] DNS resolution failed: getaddrinfo ENOTFOUND fraud-check.internal
+2026-12-04T08:04:09.110Z ERROR [api-gateway] Outbound request failed: connect ECONNREFUSED 10.24.8.19:8443 request_id=req_804
+2026/12/04 08:04:11 [error] 882#882: *9001 connect() failed (111: Connection refused) while connecting to upstream, client: 192.168.10.5, server: gateway.prod, request: "POST /api/v1/verify HTTP/1.1", upstream: "http://10.24.8.19:8443/verify"
+2026/12/04 08:04:13 [error] 882#882: *9002 connect() failed (113: No route to host) while connecting to upstream, client: 192.168.10.8, server: gateway.prod, request: "POST /api/v1/verify HTTP/1.1", upstream: "http://10.24.8.20:8443/verify"
+192.168.10.5 - - [04/Dec/2026:08:04:14 +0000] "POST /api/v1/verify HTTP/1.1" 502 157 "-" "MobileApp/9.0"
+192.168.10.8 - - [04/Dec/2026:08:04:15 +0000] "POST /api/v1/verify HTTP/1.1" 502 157 "-" "MobileApp/9.0"
+192.168.10.12 - - [04/Dec/2026:08:04:17 +0000] "POST /api/v1/verify HTTP/1.1" 504 182 "-" "MobileApp/9.0"
+2026-12-04T08:04:20.410Z WARN [api-gateway] Circuit breaker OPEN for downstream fraud-check.internal failures=12
+2026-12-04T08:04:25.002Z ERROR [api-gateway] Outbound request failed: connect ETIMEDOUT 10.24.8.19:8443 request_id=req_809
+2026-12-04T08:04:30.111Z ERROR [api-gateway] DNS resolution failed: getaddrinfo ENOTFOUND fraud-check.internal
+2026-12-04T08:04:35.901Z CRITICAL [api-gateway] Downstream network connectivity lost to fraud-check.internal; failing requests open with 502/504
+2026-12-04T08:04:40.220Z INFO [api-gateway] Local health endpoint /healthz responding 200 OK
