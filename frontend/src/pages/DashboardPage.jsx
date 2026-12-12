@@ -12,6 +12,7 @@ import {
 } from 'recharts';
 import { fetchDashboardStats } from '../services/api';
 import SeverityBadge from '../components/SeverityBadge';
+import StatusBadge from '../components/StatusBadge';
 import { formatRelativeTime, toIncidentSlug } from '../utils/formatters';
 
 const LEVEL_COLORS = {
@@ -39,24 +40,32 @@ export default function DashboardPage() {
 
   useEffect(() => {
     let active = true;
-    setLoading(true);
-    fetchDashboardStats()
-      .then((data) => {
-        if (active) {
-          setStats(data);
-          setError('');
-        }
-      })
-      .catch((err) => {
-        if (active) {
-          setError(err.response?.data?.error || 'failed to fetch dashboard telemetry.');
-        }
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
+    function loadStats(showLoader = false) {
+      if (showLoader) setLoading(true);
+      fetchDashboardStats()
+        .then((data) => {
+          if (active) {
+            setStats(data);
+            setError('');
+          }
+        })
+        .catch((err) => {
+          if (active) {
+            setError(err.response?.data?.error || 'failed to fetch dashboard telemetry.');
+          }
+        })
+        .finally(() => {
+          if (active && showLoader) setLoading(false);
+        });
+    }
+
+    loadStats(true);
+    const onStatusUpdated = () => loadStats(false);
+    window.addEventListener('incident-status-updated', onStatusUpdated);
+
     return () => {
       active = false;
+      window.removeEventListener('incident-status-updated', onStatusUpdated);
     };
   }, []);
 
@@ -249,7 +258,8 @@ export default function DashboardPage() {
                       {toIncidentSlug(inc.incidentName, inc.serviceName)}
                     </span>
                   </div>
-                  <div className="flex shrink-0 items-center gap-4 text-[#68786d]">
+                  <div className="flex shrink-0 items-center gap-3 text-[#68786d]">
+                    <StatusBadge status={inc.status} />
                     <span className="hidden sm:inline">{inc.serviceName}</span>
                     <span className="w-8 text-right text-[#8a998f]">
                       {formatRelativeTime(inc.createdAt)}

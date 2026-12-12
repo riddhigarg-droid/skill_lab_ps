@@ -1,6 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { CheckSquare, ChevronDown, ChevronRight, Square } from 'lucide-react';
+import {
+  CheckSquare,
+  ChevronDown,
+  ChevronRight,
+  Square,
+  X,
+} from 'lucide-react';
 import {
   Bar,
   BarChart,
@@ -12,7 +18,9 @@ import {
   YAxis,
 } from 'recharts';
 import {
+  fetchDashboardStats,
   fetchIncidentById,
+  fetchIncidents,
   toggleNextStep,
   updateIncidentStatus,
 } from '../services/api';
@@ -34,7 +42,11 @@ export default function AnalysisResultsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [expandedTimeline, setExpandedTimeline] = useState({});
+  const [selectedStatus, setSelectedStatus] = useState('OPEN');
   const [updatingStatus, setUpdatingStatus] = useState(false);
+  const [showResolveConfirm, setShowResolveConfirm] = useState(false);
+  const [statusToast, setStatusToast] = useState('');
+  const [statusError, setStatusError] = useState('');
 
   useEffect(() => {
     let active = true;
@@ -43,6 +55,7 @@ export default function AnalysisResultsPage() {
       .then((data) => {
         if (active) {
           setIncident(data);
+          setSelectedStatus(data?.status || 'OPEN');
           setError('');
           if (data?.timeline?.length > 0) {
             setExpandedTimeline({ 0: true });
@@ -62,16 +75,43 @@ export default function AnalysisResultsPage() {
     };
   }, [id]);
 
-  async function handleStatusChange(newStatus) {
+  useEffect(() => {
+    if (!statusToast) return undefined;
+    const timer = setTimeout(() => setStatusToast(''), 3500);
+    return () => clearTimeout(timer);
+  }, [statusToast]);
+
+  async function commitStatusUpdate(nextStatus) {
     setUpdatingStatus(true);
+    setStatusError('');
+    setStatusToast('');
     try {
-      const updated = await updateIncidentStatus(incident._id, newStatus);
+      const updated = await updateIncidentStatus(incident._id, nextStatus);
       setIncident(updated);
+      setSelectedStatus(updated.status);
+      setShowResolveConfirm(false);
+      setStatusToast(`Status updated to ${updated.status}`);
+
+      // Refresh incident history and dashboard stats in background
+      Promise.all([fetchDashboardStats(), fetchIncidents()]).catch(() => {});
+      window.dispatchEvent(new CustomEvent('incident-status-updated', { detail: updated }));
     } catch (err) {
-      console.error(err);
+      setStatusError(
+        err.response?.data?.error || err.message || 'Failed to update incident status.'
+      );
     } finally {
       setUpdatingStatus(false);
     }
+  }
+
+  function handleStatusUpdateClick() {
+    if (!incident || selectedStatus === incident.status) return;
+    setStatusError('');
+    if (selectedStatus === 'RESOLVED') {
+      setShowResolveConfirm(true);
+      return;
+    }
+    commitStatusUpdate(selectedStatus);
   }
 
   async function handleToggleStep(idx, currentCompleted) {
@@ -150,18 +190,102 @@ export default function AnalysisResultsPage() {
           <SeverityBadge severity={incident.overallSeverity} />
           <StatusBadge status={incident.status} />
           <select
-            aria-label="Update incident status"
-            value={incident.status}
+            aria-label="Select incident status"
+            value={selectedStatus}
             disabled={updatingStatus}
-            onChange={(e) => handleStatusChange(e.target.value)}
-            className="rounded-[4px] border border-[#2c3a30] bg-[#101512] px-2.5 py-1 text-xs text-[#e5ece7] focus:border-[#a3e635] focus:outline-none"
+            onChange={(e) => {
+              setStatusError('');
+              setSelectedStatus(e.target.value);
+            }}
+            className="rounded-[4px] border border-[#2c3a30] bg-[#101512] px-2.5 py-1 text-xs text-[#e5ece7] focus:border-[#a3e635] focus:outline-none disabled:opacity-50"
           >
-            <option value="OPEN">status=OPEN</option>
-            <option value="INVESTIGATING">status=INVESTIGATING</option>
-            <option value="RESOLVED">status=RESOLVED</option>
+            <option value="OPEN">OPEN</option>
+            <option value="INVESTIGATING">INVESTIGATING</option>
+            <option value="RESOLVED">RESOLVED</option>
           </select>
+          <button
+            type="button"
+            disabled={updatingStatus || selectedStatus === incident.status}
+            onClick={handleStatusUpdateClick}
+            className="rounded-[4px] bg-[#a3e635] px-3 py-1 text-xs font-semibold text-[#090c0a] hover:bg-[#b7f052] disabled:cursor-not-allowed disabled:opacity-45 transition-colors"
+          >
+            {updatingStatus ? 'Updating...' : 'Update Status'}
+          </button>
         </div>
       </div>
+
+      {statusError && (
+        <div
+          role="alert"
+          className="flex items-center justify-between gap-3 rounded-[4px] border border-[#ff5c5c]/40 bg-[#ff5c5c]/10 px-3.5 py-2 text-xs text-[#ff5c5c]"
+        >
+          <span>[ERR] {statusError}</span>
+          <button
+            type="button"
+            onClick={() => setStatusError('')}
+            aria-label="Dismiss error"
+            className="text-[#ff5c5c]/80 hover:text-[#ff5c5c]"
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      )}
+
+      {statusToast && (
+        <div
+          role="status"
+          className="fixed bottom-5 right-5 z-50 flex items-center gap-3 rounded-[6px] border border-[#a3e635]/50 bg-[#101512] px-4 py-2.5 text-xs font-medium text-[#a3e635] shadow-lg"
+        >
+          <span>[OK] {statusToast}</span>
+          <button
+            type="button"
+            onClick={() => setStatusToast('')}
+            aria-label="Dismiss toast"
+            className="text-[#8a998f] hover:text-[#e5ece7]"
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      )}
+
+      {showResolveConfirm && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="resolve-confirm-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4"
+        >
+          <div className="w-full max-w-md rounded-[6px] border border-[#2c3a30] bg-[#101512] p-5 shadow-2xl">
+            <h3 id="resolve-confirm-title" className="text-sm font-semibold text-[#e5ece7]">
+              <span className="text-[#a3e635]">$</span> confirm --resolve
+            </h3>
+            <p className="mt-2 font-sans text-xs leading-relaxed text-[#9ca3af]">
+              Are you sure you want to mark{' '}
+              <span className="font-mono text-[#e5ece7]">{slug}</span> as{' '}
+              <span className="font-mono font-semibold text-[#a3e635]">RESOLVED</span>? Incident
+              severity ({incident.overallSeverity}) will remain unchanged.
+            </p>
+            <div className="mt-4 flex justify-end gap-2">
+              <button
+                type="button"
+                disabled={updatingStatus}
+                onClick={() => setShowResolveConfirm(false)}
+                className="rounded-[4px] border border-[#2c3a30] bg-[#0b0f0d] px-3 py-1.5 text-xs text-[#c7d4cb] hover:border-[#3d5243]"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={updatingStatus}
+                onClick={() => commitStatusUpdate('RESOLVED')}
+                className="rounded-[4px] bg-[#a3e635] px-3.5 py-1.5 text-xs font-semibold text-[#090c0a] hover:bg-[#b7f052] disabled:opacity-50"
+              >
+                {updatingStatus ? 'Updating...' : 'Confirm Resolve'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Dashed Epistemic Banner: AI Hypothesis vs Confirmed */}
       <div className="flex flex-wrap items-start justify-between gap-3 rounded-[6px] border border-dashed border-[#2c3a30] bg-[#0b0f0d] p-4 text-xs">

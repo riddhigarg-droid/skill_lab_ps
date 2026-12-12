@@ -155,7 +155,41 @@ describe('Incident Log Analyzer REST API Integration', () => {
     assert.equal(patchRes.status, 200);
     const patched = await patchRes.json();
     assert.equal(patched.incident.status, 'RESOLVED');
+    assert.equal(patched.incident.overallSeverity, 'CRITICAL');
     assert.equal(patched.incident.nextSteps[0].completed, true);
+
+    // Verify all three status transitions preserve severity and propagate to history & stats
+    for (const nextStatus of ['OPEN', 'INVESTIGATING', 'RESOLVED']) {
+      const statusRes = await fetch(`${baseUrl}/incidents/${inc._id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: nextStatus }),
+      });
+      assert.equal(statusRes.status, 200);
+      const statusData = await statusRes.json();
+      assert.equal(statusData.incident.status, nextStatus);
+      assert.equal(statusData.incident.overallSeverity, 'CRITICAL');
+
+      const [histRes, dashStatsRes] = await Promise.all([
+        fetch(`${baseUrl}/incidents`),
+        fetch(`${baseUrl}/incidents/stats`),
+      ]);
+      const histBody = await histRes.json();
+      const dashBody = await dashStatsRes.json();
+      const histItem = histBody.incidents.find((item) => item._id === inc._id);
+      const recentItem = dashBody.recentIncidents.find((item) => item._id === inc._id);
+      assert.equal(histItem.status, nextStatus);
+      assert.equal(histItem.overallSeverity, 'CRITICAL');
+      assert.equal(recentItem.status, nextStatus);
+      assert.equal(recentItem.overallSeverity, 'CRITICAL');
+    }
+
+    const badStatusRes = await fetch(`${baseUrl}/incidents/${inc._id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status: 'CLOSED' }),
+    });
+    assert.equal(badStatusRes.status, 400);
   });
 
   it('analyzes uploaded .log file (Scenario 2) and cleans up temp uploaded file', async () => {

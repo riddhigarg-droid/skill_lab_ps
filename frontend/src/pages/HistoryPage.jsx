@@ -34,6 +34,9 @@ export default function HistoryPage() {
 
   useEffect(() => {
     loadIncidents();
+    const onStatusUpdated = () => loadIncidents();
+    window.addEventListener('incident-status-updated', onStatusUpdated);
+    return () => window.removeEventListener('incident-status-updated', onStatusUpdated);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [severityFilter, statusFilter]);
 
