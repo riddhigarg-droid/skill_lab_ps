@@ -20,8 +20,12 @@ Raw logs are parsed, normalized, deduplicated, and compressed locally **before**
   - Falls back to a clearly labeled `mock-fallback` mode when `GEMINI_API_KEY` is unconfigured (`ALLOW_MOCK_AI=true`).
 - **MongoDB Persistence** (`backend/models/Incident.js`):
   - Stores incident metadata, compressed pattern summaries, timelines, ranked root-cause hypotheses, and interactive next-step checklists without storing raw sensitive logs.
-- **Dark Observability UI** (`frontend/`):
-  - Grafana/Datadog-inspired dark dashboard with Recharts visualizations, `.log`/`.txt` file upload + raw paste analyzer, expandable chronological timeline, ranked confidence hypotheses, interactive debugging checklist, and searchable incident history.
+- **Terminal Observability UI** (`frontend/`):
+  - Near-black terminal theme with `JetBrains Mono` / `Inter` typography, faint green-gray `1px` borders, acid-lime (`#a3e635`) accents, and dashed borders marking AI-generated hypotheses.
+  - Single-row 48px navbar with underline tabs, keyboard navigation shortcuts (`1` Dashboard, `2` Analyzer, `3` History), and live pulsing status dots for `db` and `gemini-3.8-flash` (`mock-ai` when unconfigured).
+  - Operations Dashboard with horizontal Recharts `log_levels` bar chart, log-line `recent_incidents` rows, and latest AI root-cause hypothesis card.
+  - Log Analyzer supporting raw log pasting, **drag-and-drop** or file-picker `.log`/`.txt` upload (up to 5MB), time-window filtering, and planted sample scenario loaders.
+  - Incident Inspection & Lifecycle Management: expandable chronological timeline, ranked confidence hypotheses (`AI_HYPOTHESIS` vs `CONFIRMED`), interactive next-steps checklist, and explicit **Update Status** workflow (`OPEN`, `INVESTIGATING`, `RESOLVED` — independent of severity) with a confirmation dialog before resolving, toast notifications, and automatic Dashboard/History sync.
 
 ---
 
@@ -59,7 +63,9 @@ Raw logs are parsed, normalized, deduplicated, and compressed locally **before**
 │   │   ├── components/
 │   │   ├── pages/
 │   │   ├── services/api.js
-│   │   └── utils/sampleScenarios.js
+│   │   └── utils/
+│   │       ├── formatters.js
+│   │       └── sampleScenarios.js
 │   └── .env.example
 ├── sample-logs/
 │   ├── scenario-1-db-pool-exhaustion.log
@@ -125,6 +131,18 @@ npm run dev
 
 ---
 
+## API Endpoints
+
+- `GET /api/health` — Database connectivity and Gemini configuration status
+- `POST /api/incidents/analyze` — Preprocess pasted logs or `.log`/`.txt` upload, analyze via LangChain + Gemini, and store in MongoDB
+- `GET /api/incidents` — List stored incidents with optional `search`, `severity`, `status`, and `serviceName` filters
+- `GET /api/incidents/stats` — Aggregated dashboard metrics, `log_levels` distribution, and recent incidents
+- `GET /api/incidents/:id` — Fetch a single incident analysis report
+- `PATCH /api/incidents/:id` — Update incident `status` (`OPEN`, `INVESTIGATING`, `RESOLVED`) or toggle `nextSteps` checklist items
+- `DELETE /api/incidents/:id` — Delete an incident record
+
+---
+
 ## Testing
 
 ### Automated Backend & API Integration Tests
@@ -135,7 +153,7 @@ npm test
 ```
 
 - `tests/preprocessor.test.js` validates log parsing, deduplication, first/last occurrence tracking, traceback extraction, time-window filtering, compression math, prompt-injection sanitization, and scenario ranking.
-- `tests/api.test.js` spins up an isolated temporary `mongod` instance and verifies all REST endpoints (`/api/health`, `/api/incidents/analyze`, `/api/incidents`, `/api/incidents/stats`, `/api/incidents/:id`, file upload cleanup, validation errors, and Gemini failure handling).
+- `tests/api.test.js` spins up an isolated temporary `mongod` instance and verifies all REST endpoints (`/api/health`, `/api/incidents/analyze`, `/api/incidents`, `/api/incidents/stats`, `/api/incidents/:id`), status transitions (`OPEN`, `INVESTIGATING`, `RESOLVED` while preserving severity and rejecting invalid statuses), file upload cleanup, validation errors, and Gemini failure handling.
 
 ### Sample Outage Scenarios
 
