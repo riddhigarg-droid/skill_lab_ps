@@ -208,7 +208,7 @@ async function getIncidentStats(_req, res, next) {
       .sort({ createdAt: -1 })
       .limit(5)
       .select(
-        'incidentName serviceName overallSeverity status rawLogLineCount compressionPercentage uniqueErrorCount analysisMode createdAt'
+        'incidentName serviceName overallSeverity status rawLogLineCount compressionPercentage uniqueErrorCount analysisMode rootCauses createdAt'
       )
       .lean();
 

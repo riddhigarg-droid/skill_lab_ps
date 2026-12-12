@@ -1,34 +1,53 @@
-const SEVERITY_STYLES = {
-  CRITICAL: 'bg-red-500/15 text-red-400 border-red-500/30',
-  HIGH: 'bg-orange-500/15 text-orange-400 border-orange-500/30',
-  ERROR: 'bg-orange-500/15 text-orange-400 border-orange-500/30',
-  MEDIUM: 'bg-yellow-500/15 text-yellow-400 border-yellow-500/30',
-  WARN: 'bg-yellow-500/15 text-yellow-400 border-yellow-500/30',
-  LOW: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30',
-  INFO: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30',
+const SEVERITY_CONFIG = {
+  CRITICAL: {
+    label: 'CRIT',
+    style: 'bg-[#ff5c5c]/15 text-[#ff5c5c] border-[#ff5c5c]/35',
+  },
+  CRIT: {
+    label: 'CRIT',
+    style: 'bg-[#ff5c5c]/15 text-[#ff5c5c] border-[#ff5c5c]/35',
+  },
+  HIGH: {
+    label: 'ERROR',
+    style: 'bg-[#ff9340]/15 text-[#ff9340] border-[#ff9340]/35',
+  },
+  ERROR: {
+    label: 'ERROR',
+    style: 'bg-[#ff9340]/15 text-[#ff9340] border-[#ff9340]/35',
+  },
+  MEDIUM: {
+    label: 'WARN',
+    style: 'bg-[#facc15]/15 text-[#facc15] border-[#facc15]/35',
+  },
+  WARN: {
+    label: 'WARN',
+    style: 'bg-[#facc15]/15 text-[#facc15] border-[#facc15]/35',
+  },
+  LOW: {
+    label: 'INFO',
+    style: 'bg-[#9ca3af]/15 text-[#9ca3af] border-[#9ca3af]/30',
+  },
+  INFO: {
+    label: 'INFO',
+    style: 'bg-[#9ca3af]/15 text-[#9ca3af] border-[#9ca3af]/30',
+  },
+  DEBUG: {
+    label: 'DEBUG',
+    style: 'bg-[#4b5563]/15 text-[#9ca3af] border-[#4b5563]/30',
+  },
 };
 
-const DOT_STYLES = {
-  CRITICAL: 'bg-red-400',
-  HIGH: 'bg-orange-400',
-  ERROR: 'bg-orange-400',
-  MEDIUM: 'bg-yellow-400',
-  WARN: 'bg-yellow-400',
-  LOW: 'bg-emerald-400',
-  INFO: 'bg-emerald-400',
-};
-
-export default function SeverityBadge({ severity = 'MEDIUM' }) {
+export default function SeverityBadge({ severity = 'MEDIUM', compact = false }) {
   const normalized = String(severity).toUpperCase();
-  const badgeClass = SEVERITY_STYLES[normalized] || SEVERITY_STYLES.MEDIUM;
-  const dotClass = DOT_STYLES[normalized] || DOT_STYLES.MEDIUM;
+  const cfg = SEVERITY_CONFIG[normalized] || SEVERITY_CONFIG.MEDIUM;
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-0.5 text-xs font-medium tracking-wide ${badgeClass}`}
+      className={`inline-flex items-center justify-center rounded-[4px] border font-mono font-semibold uppercase tracking-wider ${
+        compact ? 'px-1.5 py-0.5 text-[11px] leading-none' : 'px-2 py-0.5 text-[11px] leading-tight'
+      } ${cfg.style}`}
     >
-      <span className={`h-1.5 w-1.5 rounded-full ${dotClass}`} />
-      {normalized}
+      {cfg.label}
     </span>
   );
 }

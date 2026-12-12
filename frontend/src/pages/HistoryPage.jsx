@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Eye, Search, Trash2 } from 'lucide-react';
+import { Search } from 'lucide-react';
 import { deleteIncidentById, fetchIncidents } from '../services/api';
 import SeverityBadge from '../components/SeverityBadge';
 import StatusBadge from '../components/StatusBadge';
+import { toIncidentSlug } from '../utils/formatters';
 
 export default function HistoryPage() {
   const [incidents, setIncidents] = useState([]);
@@ -25,7 +26,7 @@ export default function HistoryPage() {
       setIncidents(data);
       setError('');
     } catch (err) {
-      setError(err.response?.data?.error || 'Failed to load incident history.');
+      setError(err.response?.data?.error || 'failed to load incident history.');
     } finally {
       setLoading(false);
     }
@@ -42,34 +43,37 @@ export default function HistoryPage() {
       await deleteIncidentById(id);
       setIncidents((prev) => prev.filter((item) => item._id !== id));
     } catch (err) {
-      setError(err.response?.data?.error || 'Failed to delete incident.');
+      setError(err.response?.data?.error || 'failed to delete incident.');
     } finally {
       setDeletingId(null);
     }
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <div className="space-y-3.5">
+      <div className="flex flex-wrap items-center justify-between gap-3 py-[6px]">
         <div>
-          <h2 className="text-xl font-semibold tracking-tight text-slate-100">
-            Incident History
+          <h2 className="text-base font-semibold tracking-tight text-[#e5ece7] sm:text-lg">
+            <span className="text-[#a3e635]">$</span> ops --history
+            <span className="terminal-cursor" aria-hidden="true" />
           </h2>
-          <p className="mt-1 text-sm text-slate-400">
-            Review past outage analyses, check resolution status, or remove obsolete records.
+          <p className="mt-0.5 text-xs text-[#68786d]">
+            // stored triage records &amp; resolution status
           </p>
         </div>
+
         <Link
           to="/analyze"
-          className="rounded-lg bg-sky-600 px-4 py-2 text-sm font-medium text-white hover:bg-sky-500 transition-colors"
+          className="rounded-[4px] bg-[#a3e635] px-3.5 py-2 text-xs font-semibold text-[#090c0a] hover:bg-[#b7f052] transition-colors"
         >
-          New Analysis
+          + new analysis
         </Link>
       </div>
 
-      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-[#232c3d] bg-[#111827] p-4">
-        <div className="relative flex-1 min-w-[220px]">
-          <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-500" />
+      {/* Filter Bar */}
+      <div className="flex flex-wrap items-center gap-3 rounded-[6px] border border-[#1f2a22] bg-[#101512] p-3.5">
+        <div className="relative min-w-[220px] flex-1">
+          <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#68786d]" />
           <input
             type="text"
             value={search}
@@ -77,8 +81,8 @@ export default function HistoryPage() {
             onKeyDown={(e) => {
               if (e.key === 'Enter') loadIncidents();
             }}
-            placeholder="Search by incident name, service, or summary..."
-            className="w-full rounded-lg border border-[#334155] bg-[#0b0f17] py-2 pl-9 pr-3 text-sm text-slate-100 placeholder-slate-500 focus:border-sky-500 focus:outline-none"
+            placeholder="--grep incident, service, summary..."
+            className="w-full rounded-[4px] border border-[#2c3a30] bg-[#090c0a] py-1.5 pl-8 pr-3 text-xs text-[#e5ece7] placeholder-[#4f5e54] focus:border-[#a3e635] focus:outline-none"
           />
         </div>
 
@@ -86,101 +90,101 @@ export default function HistoryPage() {
           aria-label="Filter by severity"
           value={severityFilter}
           onChange={(e) => setSeverityFilter(e.target.value)}
-          className="rounded-lg border border-[#334155] bg-[#0b0f17] px-3 py-2 text-sm text-slate-200 focus:border-sky-500 focus:outline-none"
+          className="rounded-[4px] border border-[#2c3a30] bg-[#090c0a] px-2.5 py-1.5 text-xs text-[#e5ece7] focus:border-[#a3e635] focus:outline-none"
         >
-          <option value="ALL">All Severities</option>
-          <option value="CRITICAL">CRITICAL</option>
-          <option value="HIGH">HIGH</option>
-          <option value="MEDIUM">MEDIUM</option>
-          <option value="LOW">LOW</option>
+          <option value="ALL">sev=ALL</option>
+          <option value="CRITICAL">sev=CRIT</option>
+          <option value="HIGH">sev=ERROR</option>
+          <option value="MEDIUM">sev=WARN</option>
+          <option value="LOW">sev=INFO</option>
         </select>
 
         <select
           aria-label="Filter by status"
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="rounded-lg border border-[#334155] bg-[#0b0f17] px-3 py-2 text-sm text-slate-200 focus:border-sky-500 focus:outline-none"
+          className="rounded-[4px] border border-[#2c3a30] bg-[#090c0a] px-2.5 py-1.5 text-xs text-[#e5ece7] focus:border-[#a3e635] focus:outline-none"
         >
-          <option value="ALL">All Statuses</option>
-          <option value="OPEN">OPEN</option>
-          <option value="INVESTIGATING">INVESTIGATING</option>
-          <option value="RESOLVED">RESOLVED</option>
+          <option value="ALL">status=ALL</option>
+          <option value="OPEN">status=OPEN</option>
+          <option value="INVESTIGATING">status=INVESTIGATING</option>
+          <option value="RESOLVED">status=RESOLVED</option>
         </select>
 
         <button
           type="button"
           onClick={loadIncidents}
-          className="rounded-lg border border-[#334155] bg-[#151c28] px-4 py-2 text-sm font-medium text-slate-200 hover:border-sky-500/50 hover:text-sky-300"
+          className="rounded-[4px] border border-[#2c3a30] bg-[#0b0f0d] px-3 py-1.5 text-xs text-[#c7d4cb] hover:border-[#a3e635]/60 hover:text-[#a3e635]"
         >
-          Search
+          filter
         </button>
       </div>
 
       {error && (
-        <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-300">
-          {error}
+        <div className="rounded-[4px] border border-[#ff5c5c]/40 bg-[#ff5c5c]/10 p-3.5 text-xs text-[#ff5c5c]">
+          [ERR] {error}
         </div>
       )}
 
-      <div className="overflow-hidden rounded-xl border border-[#232c3d] bg-[#111827]">
+      <div className="overflow-hidden rounded-[6px] border border-[#1f2a22] bg-[#101512]">
         {loading ? (
-          <div className="p-8 text-center text-sm text-slate-400">Loading incidents...</div>
+          <div className="p-8 text-center text-xs text-[#8a998f]">
+            <span className="mr-2 text-[#a3e635]">$</span> querying incidents...
+          </div>
         ) : incidents.length === 0 ? (
-          <div className="p-8 text-center text-sm text-slate-400">
-            No incident records match your filters.
+          <div className="p-8 text-center text-xs text-[#68786d]">
+            // no incident records match current filters.
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
+            <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-[#232c3d] bg-[#151c28]/70 text-xs uppercase tracking-wider text-slate-400">
-                  <th className="px-4 py-3 font-medium">Incident Name</th>
-                  <th className="px-4 py-3 font-medium">Service</th>
-                  <th className="px-4 py-3 font-medium">Date</th>
-                  <th className="px-4 py-3 font-medium">Severity</th>
-                  <th className="px-4 py-3 font-medium">Status</th>
-                  <th className="px-4 py-3 font-medium text-right">Actions</th>
+                <tr className="border-b border-[#1f2a22] bg-[#0b0f0d] text-[11px] text-[#68786d]">
+                  <th className="px-4 py-3 font-medium">sev</th>
+                  <th className="px-4 py-3 font-medium">incident</th>
+                  <th className="px-4 py-3 font-medium">service</th>
+                  <th className="px-4 py-3 font-medium">timestamp</th>
+                  <th className="px-4 py-3 font-medium">status</th>
+                  <th className="px-4 py-3 font-medium text-right">actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#232c3d]">
+              <tbody className="divide-y divide-[#1a241d]">
                 {incidents.map((inc) => (
-                  <tr key={inc._id} className="hover:bg-[#151c28]/50">
-                    <td className="px-4 py-3.5">
-                      <div className="font-medium text-slate-100">{inc.incidentName}</div>
-                      <div className="mt-0.5 text-xs text-slate-400">
+                  <tr key={inc._id} className="hover:bg-[#141b17]">
+                    <td className="px-4 py-3">
+                      <SeverityBadge severity={inc.overallSeverity} compact />
+                    </td>
+                    <td className="px-4 py-3">
+                      <div className="font-medium text-[#e5ece7]">
+                        {toIncidentSlug(inc.incidentName, inc.serviceName)}
+                      </div>
+                      <div className="mt-0.5 text-[11px] text-[#68786d]">
                         {inc.rawLogLineCount} lines &rarr; {inc.processedLogLineCount} patterns (
-                        {inc.compressionPercentage}% compressed)
+                        <span className="text-[#a3e635]">{inc.compressionPercentage}%</span>)
                       </div>
                     </td>
-                    <td className="px-4 py-3.5 font-mono text-xs text-slate-300">
-                      {inc.serviceName}
-                    </td>
-                    <td className="px-4 py-3.5 text-xs text-slate-400 whitespace-nowrap">
+                    <td className="px-4 py-3 text-[#c7d4cb]">{inc.serviceName}</td>
+                    <td className="px-4 py-3 whitespace-nowrap text-[#68786d]">
                       {new Date(inc.createdAt).toLocaleString()}
                     </td>
-                    <td className="px-4 py-3.5">
-                      <SeverityBadge severity={inc.overallSeverity} />
-                    </td>
-                    <td className="px-4 py-3.5">
+                    <td className="px-4 py-3">
                       <StatusBadge status={inc.status} />
                     </td>
-                    <td className="px-4 py-3.5 text-right whitespace-nowrap">
+                    <td className="px-4 py-3 text-right whitespace-nowrap">
                       <div className="inline-flex items-center gap-2">
                         <Link
                           to={`/incidents/${inc._id}`}
-                          className="inline-flex items-center gap-1.5 rounded-md border border-[#334155] bg-[#151c28] px-2.5 py-1.5 text-xs font-medium text-slate-200 hover:border-sky-500/50 hover:text-sky-300"
+                          className="rounded-[4px] border border-[#2c3a30] bg-[#0b0f0d] px-2.5 py-1 text-[11px] text-[#a3e635] hover:border-[#a3e635]"
                         >
-                          <Eye className="h-3.5 w-3.5" />
-                          View Details
+                          inspect
                         </Link>
                         <button
                           type="button"
                           disabled={deletingId === inc._id}
                           onClick={() => handleDelete(inc._id)}
-                          className="inline-flex items-center gap-1 rounded-md border border-red-500/30 bg-red-500/10 px-2.5 py-1.5 text-xs font-medium text-red-300 hover:bg-red-500/20 disabled:opacity-50"
+                          className="rounded-[4px] border border-[#ff5c5c]/35 bg-[#ff5c5c]/10 px-2.5 py-1 text-[11px] text-[#ff5c5c] hover:bg-[#ff5c5c]/20 disabled:opacity-50"
                         >
-                          <Trash2 className="h-3.5 w-3.5" />
-                          Delete
+                          rm
                         </button>
                       </div>
                     </td>

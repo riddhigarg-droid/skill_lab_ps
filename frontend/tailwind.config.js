@@ -4,15 +4,21 @@ export default {
   theme: {
     extend: {
       colors: {
-        canvas: '#0b0f17',
-        surface: '#111827',
-        panel: '#151c28',
-        borderSubtle: '#232c3d',
-        borderStrong: '#334155',
+        canvas: '#090c0a',
+        surface: '#0d110f',
+        panel: '#101512',
+        panelElevated: '#141b17',
+        borderSubtle: '#1f2a22',
+        borderStrong: '#2c3a30',
+        limeAccent: '#a3e635',
+        sevCrit: '#ff5c5c',
+        sevError: '#ff9340',
+        sevWarn: '#facc15',
+        sevInfo: '#9ca3af',
       },
       fontFamily: {
         sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-        mono: ['JetBrains Mono', 'Fira Code', 'ui-monospace', 'monospace'],
+        mono: ['JetBrains Mono', 'Fira Code', 'ui-monospace', 'SFMono-Regular', 'monospace'],
       },
     },
   },
